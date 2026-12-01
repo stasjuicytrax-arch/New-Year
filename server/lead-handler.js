@@ -25,6 +25,11 @@ function tooOften(ip) {
 
 const clean = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max);
 const int = (v, max) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+const placeNumber = (value, max) => {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= max ? n : null;
+};
 
 function validate(body) {
   /* Ловушка для ботов: поле «site» спрятано на странице, человек его не заполняет */
@@ -38,10 +43,14 @@ function validate(body) {
 
   const hot = body.hot && typeof body.hot === 'object' ? body.hot : {};
   // Места со схемы зала: [{ table, seat, price }]. Дети сидят в отдельном зале: детские билеты без мест, [{ age, price }].
-  const seats = (Array.isArray(body.seats) ? body.seats : [])
-    .slice(0, 40)
-    .map((x) => ({ table: int(x && x.table, 15), seat: int(x && x.seat, 8), price: int(x && x.price, 100000) }))
-    .filter((x) => x.table >= 1 && x.seat >= 1);
+  const seats = [];
+  for (const x of (Array.isArray(body.seats) ? body.seats : []).slice(0, 40)) {
+    const table = placeNumber(x && x.table, 17);
+    const seat = placeNumber(x && x.seat, 8);
+    // Никогда не округлять и не прижимать номер к границе: 16–17 не должны стать столом 15.
+    if (table === null || seat === null) return { error: 'Некорректный номер стола или места' };
+    seats.push({ table, seat, price: int(x && x.price, 100000) });
+  }
   const kids = (Array.isArray(body.kids) ? body.kids : [])
     .slice(0, 10)
     .map((x) => ({ age: int(x && x.age, 18), price: int(x && x.price, 100000) }))

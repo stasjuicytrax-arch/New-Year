@@ -24,6 +24,7 @@ try {
       const ctx = await browser.newContext({ viewport: { width, height }, isMobile: width < 1024, hasTouch: width < 1024, deviceScaleFactor: width < 1024 ? 3 : 1, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       page.setDefaultTimeout(10000);
+      page.setDefaultNavigationTimeout(45000);
       const errors = [];
       const posts = [];
       let seats = { ...fixture };
@@ -37,11 +38,11 @@ try {
       const dir = `qa/seating-approved/${production ? 'production' : 'local'}/${name}`;
       await mkdir(dir, { recursive: true });
       try {
-        await page.goto(site, { waitUntil: 'networkidle' });
+        await page.goto(site, { waitUntil: 'domcontentloaded' });
         await page.locator('[data-view-btn="schema"]').click();
         await page.waitForFunction((count) => document.querySelectorAll('.seat.is-booked,.seat.is-held').length === count, Object.keys(fixture).length);
-        assert.equal(await page.locator('.seat').count(), 120);
-        assert.equal(await page.locator('.seat__no').count(), 120);
+        assert.equal(await page.locator('.seat').count(), 136);
+        assert.equal(await page.locator('.seat__no').count(), 136);
         const layout = await page.evaluate(() => {
           const svg = document.querySelector('.hallmap');
           const door = document.querySelector('.hall__door .hall__gap').getBoundingClientRect();
@@ -60,8 +61,8 @@ try {
           assert.ok((await seat.getAttribute('class')).includes(`is-${value}`));
         }
         await page.locator('[data-map]').screenshot({ path: `${dir}/map.png`, scale: 'css' });
-        // All 120 enlarged chairs must keep the map's position, label and status.
-        for (let n = 1; n <= 15; n++) {
+        // All 136 enlarged chairs must keep the map's position, label and status.
+        for (let n = 1; n <= 17; n++) {
           await page.locator('[data-openlist]').click();
           const row = page.locator(`[data-open="${n}"]:visible`).first();
           await row.click();
@@ -101,7 +102,7 @@ try {
             assert.ok(c.topmost, `${n}-${c.seat} chair is not covered`);
           }
           assert.equal(checks.length, 8);
-          if ([1,5,12].includes(n)) await page.locator('#table-card').screenshot({ path: `${dir}/table-${n}.png`, scale: 'css' });
+          if ([1,5,12,16,17].includes(n)) await page.locator('#table-card').screenshot({ path: `${dir}/table-${n}.png`, scale: 'css' });
           await page.locator('[data-cardclose]').click();
         }
         if (width < 1024) {
@@ -147,7 +148,7 @@ try {
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false);
         assert.deepEqual(errors, []);
-        results.push({ viewport: name, passed: true, checkedSeats: 120, preservedStatuses: Object.keys(fixture).length, interceptedPosts: posts.length });
+        results.push({ viewport: name, passed: true, checkedSeats: 136, preservedStatuses: Object.keys(fixture).length, interceptedPosts: posts.length });
       } catch (e) {
         await page.screenshot({ path: `${dir}/failure.png`, scale: 'css' }).catch(() => {});
         results.push({ viewport: name, passed: false, error: e.message });

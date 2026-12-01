@@ -31,12 +31,12 @@ try {
     });
     const dir=`qa/seat-availability/${remote?'production':'local'}/${name}`;await mkdir(dir,{recursive:true});
     const ready=()=>page.waitForFunction(()=>document.querySelector('#seats').dataset.availability==='ready');
-    const failed=()=>page.waitForFunction(()=>document.querySelector('#seats').dataset.availability==='error');
+    const failed=()=>page.waitForFunction(()=>document.querySelector('#seats').dataset.availability==='error', null, { timeout: 25000 });
     const retry=()=>page.locator('.seats__mapcol > [data-availability] [data-status-retry]').click();
     const refresh=async()=>{await page.waitForTimeout(3100);await page.evaluate(()=>window.dispatchEvent(new Event('focus')));};
     try{
       await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForSelector('.seat');
-      assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),120,'Initial request must block all chairs');
+      assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),136,'Initial request must block all chairs');
       await page.locator('.seat[data-t="1"][data-s="1"]').dispatchEvent('keydown',{key:'Enter'});
       assert.equal(await page.locator('.seat.is-sel').count(),0);
       await page.locator('[data-openlist]').click();await page.locator('#tables-dialog [data-open="3"]').click();
@@ -48,11 +48,11 @@ try {
       await page.locator('[data-cardclose]').click();
       await page.locator('.seats__mapcol > [data-availability]').screenshot({path:`${dir}/error-banner.png`,scale:'css'});
       for(const failure of ['network','invalid','missing']){
-        mode=failure;await retry();await failed();assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),120);
+        mode=failure;await retry();await failed();assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),136);
       }
       mode='valid';await retry();await ready();
       assert.equal(await page.locator('.seat.is-booked').count(),7);assert.equal(await page.locator('.seat.is-held').count(),1);
-      assert.equal(await page.locator('.seat__no').count(),120);
+      assert.equal(await page.locator('.seat__no').count(),136);
       const seat=page.locator('.seat[data-t="1"][data-s="1"]');await seat.press('Enter');
       await page.locator('#seats-panel [data-open-booking]').click();
       assert.equal(await page.locator('#booking-dialog').isVisible(),true);
@@ -68,7 +68,7 @@ try {
       await page.locator('#booking-dialog [data-bk-close]').first().click();
       fixture['1-1']='booked';await refresh();await ready();
       assert.equal(await seat.getAttribute('aria-pressed'),'false','Refresh removes a seat now booked by someone else');
-      if(width===360){mode='timeout';await refresh();await failed();assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),120,'Timeout must block selection');}
+      if(width===360){mode='timeout';await refresh();await failed();assert.equal(await page.locator('.seat[aria-disabled="true"]').count(),136,'Timeout must block selection');}
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),false);
       assert.deepEqual(errors,[]);
       results.push({viewport:name,passed:true,gets,posts});

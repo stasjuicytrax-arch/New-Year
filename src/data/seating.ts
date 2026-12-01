@@ -1,6 +1,6 @@
 /**
- * Схема зала WHITE HALL: 15 круглых столов по 8 мест (120 мест за столами). Источник раскладки: rassadka.jpg (ТЗ клиента).
- * «ТОП-150» на сайте — общее число гостей, к этим 120 местам отношения не имеет.
+ * Схема зала WHITE HALL: 17 круглых столов по 8 мест (136 мест за столами).
+ * «ТОП-150» на сайте — общее число гостей, к этим 136 местам отношения не имеет.
  */
 import { prices } from '../content/content';
 import approved from './seating-approved.json';
@@ -31,8 +31,8 @@ export interface Zone {
 
 export const ZONES: readonly Zone[] = [
   { id: 1, name: '1-я линия', tables: 'столы 1–2', price: 20000, color: '#e6c27a' },
-  { id: 2, name: '2-я линия', tables: 'столы 3, 4, 8, 10', price: 17000, color: '#6cb1ff' },
-  { id: 3, name: '3-я линия', tables: 'столы 5–7, 9, 11–15', price: 15000, color: '#6fbf9e' },
+  { id: 2, name: '2-я линия', tables: 'столы 3, 4, 8, 10, 16', price: 17000, color: '#6cb1ff' },
+  { id: 3, name: '3-я линия', tables: 'столы 5–7, 9, 11–15, 17', price: 15000, color: '#6fbf9e' },
 ];
 
 export interface HallTable {
@@ -60,8 +60,8 @@ const ROW = (i: number): number => MARGIN + WALL_GAP + i * PITCH;
 const PLAN_SCALE = 1.27;
 const CHAIR_SCALE = GEOM.orbit / 50;
 
-/** Столы по 17 000 ₽; остальные с 3-го по 15-й по 15 000 ₽. */
-const ZONE2 = new Set([3, 4, 8, 10]);
+/** Столы по 17 000 ₽; остальные с 3-го по 17-й по 15 000 ₽. */
+const ZONE2 = new Set([3, 4, 8, 10, 16]);
 const zoneOf = (n: number): Zone['id'] => (n <= 2 ? 1 : ZONE2.has(n) ? 2 : 3);
 
 export const TABLES: readonly HallTable[] = approved.tables.map(({ n, x, y }) => ({
@@ -153,7 +153,7 @@ export function layoutFor(orient: Orient): Layout {
 
 /**
  * 3D-вид («Зал 1.jpg», вырезка без фона: scripts/build-hall3d.mjs). Зоны столов — доли ширины/высоты кадра картинки.
- * На визуализации 14 столов (на схеме 15): стола 8 в 3D нет. Номера подобраны по взаимному расположению
+ * На исходной визуализации 14 столов (на актуальной схеме 17): столов 8, 16 и 17 в 3D нет. Номера подобраны по взаимному расположению
  * (сцена справа, окна справа и сверху) и совпадают рядами со схемой: 15 | 14 13 | 12 11 | 10 4 9 | 1 | 2 3 | 7 6 5.
  * Правится только здесь.
  */

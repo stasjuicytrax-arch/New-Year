@@ -301,7 +301,7 @@ export function renderSeating(): string {
           <button type="button" class="zbtn zbtn--reset" data-zoom="reset" aria-label="${t.zoomReset}" hidden>1×</button>
         </div>
       </div>
-      <figure class="seats__plan" data-plan hidden>${picture({ name: 'hall-plan', alt: t.planAlt, sizes: '(min-width: 1024px) 560px, 100vw', cls: 'seats__planimg' })}</figure>
+      <figure class="seats__plan" data-plan hidden>${picture({ name: 'hall-plan', alt: t.planAlt, sizes: '(min-width: 1024px) 560px, 100vw', cls: 'seats__planimg' })}<figcaption class="seats__plancap">${t.planCaption}</figcaption></figure>
       <figure class="seats__3d" data-3d hidden style="--r3d:${meta3d.ratio}">
         <div class="hall3d" data-hall3d>
           <div class="hall3d__plane" data-plane role="group" aria-label="${t.mapAria3d}">
@@ -992,7 +992,7 @@ async function fetchSeatStatuses(): Promise<Record<string, string>> {
     const data: { ok?: boolean; seats?: Record<string, string> } | null = await response.json();
     const seats = data?.seats;
     if (data?.ok === false || !seats || typeof seats !== 'object' || Array.isArray(seats)
-      || Object.entries(seats).some(([k, v]) => !/^(?:[1-9]|1[0-5])-[1-8]$/.test(k) || !['free', 'held', 'booked'].includes(v))) throw new Error('Invalid seat statuses');
+      || Object.entries(seats).some(([k, v]) => !/^(?:[1-9]|1[0-7])-[1-8]$/.test(k) || !['free', 'held', 'booked'].includes(v))) throw new Error('Invalid seat statuses');
     return seats;
   } finally {
     window.clearTimeout(timeout);

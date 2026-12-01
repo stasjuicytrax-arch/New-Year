@@ -1,5 +1,5 @@
 {
-  "version": "client-approved-v3",
+  "version": "client-approved-v4-17-tables",
   "reference": "photo_2026-11-03_19-53-25.jpg",
   "numberingReference": "photo_2026-11-03_21-14-59.jpg",
   "tables": [
@@ -587,6 +587,86 @@
           201
         ]
       ]
+    },
+    {
+      "n": 16,
+      "x": 450,
+      "y": 960,
+      "seats": [
+        [
+          492,
+          941
+        ],
+        [
+          497,
+          963
+        ],
+        [
+          486,
+          986
+        ],
+        [
+          464,
+          1000
+        ],
+        [
+          436,
+          998
+        ],
+        [
+          414,
+          983
+        ],
+        [
+          404,
+          962
+        ],
+        [
+          405,
+          940
+        ]
+      ]
+    },
+    {
+      "n": 17,
+      "x": 390,
+      "y": 225,
+      "seats": [
+        [
+          366,
+          270
+        ],
+        [
+          344,
+          250
+        ],
+        [
+          338,
+          223
+        ],
+        [
+          349,
+          197
+        ],
+        [
+          378,
+          182
+        ],
+        [
+          405,
+          182
+        ],
+        [
+          427,
+          198
+        ],
+        [
+          438,
+          223
+        ]
+      ]
     }
-  ]
+  ],
+  "additionsReference": "photo_2026-11-30_23-57-23.jpg",
+  "placementReference": "image-1.jpg / image-2.jpg (client-marked website views)"
 }

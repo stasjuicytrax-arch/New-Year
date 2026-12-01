@@ -10,6 +10,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright';
 
 const PORT = 4179;
+const OUTPUT_DIR = process.env.QA_OUTPUT_DIR || 'qa';
+if (!/^qa(?:\/[a-zA-Z0-9_-]+)?$/.test(OUTPUT_DIR)) throw new Error('QA output must remain inside qa/');
 const SITE = `http://localhost:${PORT}/`;
 const VIEWPORTS = [
   [360, 740],
@@ -275,7 +277,7 @@ async function run(browser, [width, height, desktop = false]) {
   await page.waitForFunction(() => !document.documentElement.classList.contains('fx-intro'), null, { timeout: 15000 }).catch(() => fail(name, 'fx-intro не снят'));
   await page.waitForTimeout(3500);
 
-  const dir = `qa/${name}`;
+  const dir = `${OUTPUT_DIR}/${name}`;
   await mkdir(dir, { recursive: true });
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   const sections = await page.$$eval('main > section[id], .ch[id], footer', (els) => els.map((e) => e.id || 'footer'));
@@ -488,7 +490,7 @@ async function view3dScenario(page, name, dir, desktop) {
     const cap = document.querySelector('.seats__cap3d');
     return { img: { l: img.left, t: img.top, r: img.right, b: img.bottom, w: img.width, h: img.height }, box: { w: box.width }, vw, vh, hots, cap: cap.textContent.trim(), capShown: cap.getBoundingClientRect().height > 0, schemaHidden: getComputedStyle(document.querySelector('[data-map]')).display === 'none', pic: document.querySelector('.hall3d__img').currentSrc };
   });
-  if (g.cap !== 'Визуализация рассадки. Реальный декор может отличаться') bad(`подпись «${g.cap}»`);
+  if (g.cap !== 'Визуализация зала. Актуальная рассадка на 17 столов — во вкладке «Схема»') bad(`подпись «${g.cap}»`);
   if (!g.capShown) bad('подпись под 3D не видна');
   if (!g.schemaHidden) bad('схема не скрылась в 3D-виде');
   if (!/hall3d-\d+(-[\w-]+)?\.(avif|webp)/.test(g.pic)) bad(`картинка не из hall3d: ${g.pic}`);
@@ -549,7 +551,7 @@ async function seatingScenario(page, name, dir, desktop) {
   const anchorTop = await page.evaluate(() => document.querySelector('#seats-title').getBoundingClientRect().top);
   if (anchorTop < 64) bad(`после перехода к #seats заголовок под шапкой (top ${Math.round(anchorTop)}px)`);
 
-  // схема целиком в кадре: сцена и все 15 столов видны без прокрутки (десктоп: вместе с заголовком, легендой и над панелью итога;
+  // схема целиком в кадре: сцена и все 17 столов видны без прокрутки (десктоп: вместе с заголовком, легендой и над панелью итога;
   // телефон: карта не выше экрана без шапки и 120px, ставим её под шапку)
   if (!desktop) {
     await page.evaluate(() => { const m = document.querySelector('#seats [data-map]'); window.scrollBy(0, m.getBoundingClientRect().top - 72); });
@@ -572,7 +574,7 @@ async function seatingScenario(page, name, dir, desktop) {
     const out = items.filter((r) => r.left < -0.5 || r.right > vw + 0.5 || r.top < 63.5 || r.bottom > panelTop + 0.5).length;
     return { orient: svg.dataset.orient, w: sr.width, h: sr.height, top: sr.top, bottom: sr.bottom, panelTop, panelShown, legendBottom: legend.bottom, titleTop: title.top, gapMarquee: title.top - mq.bottom, kidsH: kidsR.height, kidsW: kidsR.width, mapW: mapR.width, out, count: items.length, vh };
   });
-  if (fit.count !== 16) bad(`в кадре ${fit.count} объектов вместо 15 столов и сцены`);
+  if (fit.count !== 18) bad(`в кадре ${fit.count} объектов вместо 17 столов и сцены`);
   if (fit.out) bad(`схема не помещается в экран: за пределами кадра ${fit.out} из ${fit.count} (вьюпорт ${fit.vh}px, схема ${Math.round(fit.top)}–${Math.round(fit.bottom)}, панель ${Math.round(fit.panelTop)})`);
   if (fit.gapMarquee < (desktop ? 72 : 48) - 1) bad(`между бегущей строкой и заголовком «Выберите места» ${Math.round(fit.gapMarquee)}px, нужно не меньше ${desktop ? 72 : 48}`);
   if (desktop) {
@@ -588,15 +590,15 @@ async function seatingScenario(page, name, dir, desktop) {
   }
   await page.screenshot({ path: `${dir}/seats-fit.png` });
 
-  // список столов: только ссылка «Список столов» под схемой и компактный диалог поверх (большого списка из 15 карточек нет ни на десктопе, ни на телефоне)
-  if (await page.locator('#seats-list').count()) bad('остался большой список из 15 карточек под схемой');
+  // список столов: только ссылка «Список столов» под схемой и компактный диалог поверх (большого списка из 17 карточек нет ни на десктопе, ни на телефоне)
+  if (await page.locator('#seats-list').count()) bad('остался большой список из 17 карточек под схемой');
   const listBtn = page.locator('[data-openlist]');
   await listBtn.scrollIntoViewIfNeeded();
   await page.waitForTimeout(900);
   await (desktop ? listBtn.click() : listBtn.tap());
   await page.waitForSelector('#tables-dialog[open]', { timeout: 3000 }).catch(() => bad('«Список столов» не открыл диалог'));
   const rows = await page.locator('#tables-dialog .tlist__row').count();
-  if (rows !== 15) bad(`в диалоге списка ${rows} столов, нужно 15`);
+  if (rows !== 17) bad(`в диалоге списка ${rows} столов, нужно 17`);
   await page.screenshot({ path: `${dir}/seats-list-dialog.png` });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
@@ -616,7 +618,7 @@ async function seatingScenario(page, name, dir, desktop) {
     const hit = document.querySelector('.tbl__hit[data-hit="7"]').getBoundingClientRect();
     return { mapW: map.width, vw: window.innerWidth, hitW: hit.width, hitH: hit.height, tables: document.querySelectorAll('.tbl').length, seats: document.querySelectorAll('.seat').length };
   });
-  if (geo.tables !== 15 || geo.seats !== 120) bad(`столов ${geo.tables}, мест ${geo.seats}, нужно 15 и 120`);
+  if (geo.tables !== 17 || geo.seats !== 136) bad(`столов ${geo.tables}, мест ${geo.seats}, нужно 17 и 136`);
   if (geo.mapW > geo.vw + 1) bad('схема шире экрана');
   if (!desktop && (geo.hitW < 44 || geo.hitH < 44)) bad(`зона стола ${Math.round(geo.hitW)}×${Math.round(geo.hitH)} < 44px`);
 
@@ -778,8 +780,8 @@ async function seatingScenario(page, name, dir, desktop) {
   if (hs) bad('после выбора появился горизонтальный скролл');
 }
 
-await rm('qa', { recursive: true, force: true });
-await mkdir('qa', { recursive: true });
+await rm(OUTPUT_DIR, { recursive: true, force: true });
+await mkdir(OUTPUT_DIR, { recursive: true });
 await checkSource();
 const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
 const killServer = () => { try { server.kill('SIGKILL'); } catch {} };
