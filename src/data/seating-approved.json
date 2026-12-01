@@ -1,5 +1,5 @@
 {
-  "version": "client-approved-v4-17-tables",
+  "version": "client-approved-v5-swapped-5-16",
   "reference": "photo_2026-11-03_19-53-25.jpg",
   "numberingReference": "photo_2026-11-03_21-14-59.jpg",
   "tables": [
@@ -162,39 +162,39 @@
     {
       "n": 5,
       "x": 450,
-      "y": 1083,
+      "y": 960,
       "seats": [
         [
           498,
-          1066
+          943
         ],
         [
           498,
-          1096
+          973
         ],
         [
           478,
-          1123
+          1000
         ],
         [
           450,
-          1131
+          1008
         ],
         [
           420,
-          1127
+          1004
         ],
         [
           402,
-          1103
+          980
         ],
         [
           400,
-          1075
+          952
         ],
         [
           415,
-          1043
+          920
         ]
       ]
     },
@@ -591,39 +591,39 @@
     {
       "n": 16,
       "x": 450,
-      "y": 960,
+      "y": 1083,
       "seats": [
         [
           492,
-          941
+          1064
         ],
         [
           497,
-          963
+          1086
         ],
         [
           486,
-          986
+          1109
         ],
         [
           464,
-          1000
+          1123
         ],
         [
           436,
-          998
+          1121
         ],
         [
           414,
-          983
+          1106
         ],
         [
           404,
-          962
+          1085
         ],
         [
           405,
-          940
+          1063
         ]
       ]
     },
@@ -668,5 +668,13 @@
     }
   ],
   "additionsReference": "photo_2026-11-30_23-57-23.jpg",
-  "placementReference": "image-1.jpg / image-2.jpg (client-marked website views)"
+  "placementReference": "image-1.jpg / image-2.jpg (client-marked website views)",
+  "tableSwap": {
+    "tables": [
+      5,
+      16
+    ],
+    "pricesFollowTableNumber": true,
+    "date": "2026-12-01"
+  }
 }

@@ -471,12 +471,12 @@ async function view3dScenario(page, name, dir, desktop) {
   const st = await page.evaluate(() => ({
     pressed: [...document.querySelectorAll('[data-view-btn]')].map((b) => b.dataset.viewBtn + ':' + b.getAttribute('aria-pressed')).join(','),
     tabs: [...document.querySelectorAll('[data-view-btn]')].map((b) => { const r = b.getBoundingClientRect(); return Math.round(Math.min(r.width, r.height)); }),
-    hots: document.querySelectorAll('[data-hot]').length,
+    hots: document.querySelectorAll('button[data-hot]').length,
   }));
-  const wantDefault = 'schema:true,3d:false'; // по умолчанию схема и на мобиле, и на десктопе
+  const wantDefault = 'schema:true,3d:false,plan:false'; // по умолчанию схема и на мобиле, и на десктопе
   if (st.pressed !== wantDefault) bad(`по умолчанию ${st.pressed}, нужно ${wantDefault}`);
   if (st.tabs.some((x) => x < 44)) bad('кнопки переключателя меньше 44px');
-  if (st.hots !== 14) bad(`зон столов ${st.hots}, на визуализации 14 (стола 8 в 3D нет)`);
+  if (st.hots !== 17) bad(`зон столов ${st.hots}, на визуализации должно быть 17`);
 
   await page.locator('[data-view-btn="3d"]').click().catch(() => page.locator('[data-view-btn="3d"]').tap());
   await page.waitForTimeout(600);
@@ -486,11 +486,11 @@ async function view3dScenario(page, name, dir, desktop) {
     const box = document.querySelector('[data-hall3d]').getBoundingClientRect();
     const img = document.querySelector('.hall3d__img').getBoundingClientRect();
     const vw = innerWidth, vh = innerHeight;
-    const hots = [...document.querySelectorAll('[data-hot]')].map((h) => { const r = h.getBoundingClientRect(); return { n: h.dataset.hot, cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width }; });
+    const hots = [...document.querySelectorAll('button[data-hot]')].map((h) => { const r = h.getBoundingClientRect(); return { n: h.dataset.hot, cx: r.left + r.width / 2, cy: r.top + r.height / 2, w: r.width }; });
     const cap = document.querySelector('.seats__cap3d');
     return { img: { l: img.left, t: img.top, r: img.right, b: img.bottom, w: img.width, h: img.height }, box: { w: box.width }, vw, vh, hots, cap: cap.textContent.trim(), capShown: cap.getBoundingClientRect().height > 0, schemaHidden: getComputedStyle(document.querySelector('[data-map]')).display === 'none', pic: document.querySelector('.hall3d__img').currentSrc };
   });
-  if (g.cap !== 'Визуализация зала. Актуальная рассадка на 17 столов — во вкладке «Схема»') bad(`подпись «${g.cap}»`);
+  if (g.cap !== '3D-вид зала: 17 столов. Точная нумерация мест — во вкладке «Схема»') bad(`подпись «${g.cap}»`);
   if (!g.capShown) bad('подпись под 3D не видна');
   if (!g.schemaHidden) bad('схема не скрылась в 3D-виде');
   if (!/hall3d-\d+(-[\w-]+)?\.(avif|webp)/.test(g.pic)) bad(`картинка не из hall3d: ${g.pic}`);
@@ -498,7 +498,7 @@ async function view3dScenario(page, name, dir, desktop) {
   const off = g.hots.filter((h) => h.cx < g.img.l || h.cx > g.img.r || h.cy < g.img.t || h.cy > g.img.b).length;
   if (off) bad(`${off} зон столов вне картинки`);
   if (!desktop && g.hots.some((h) => h.w < 44)) bad('зоны столов меньше 44px');
-  if (!desktop && g.img.w < g.vw * 0.88) bad('3D-вид на телефоне не по ширине экрана');
+  if (!desktop && g.img.h > g.vh - 64 - 120 + 1) bad('3D-вид выше доступной высоты экрана');
   await page.screenshot({ path: `${dir}/seats-3d.png` });
 
   // подсказка при наведении (десктоп)
