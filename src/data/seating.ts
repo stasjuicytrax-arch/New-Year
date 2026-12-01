@@ -49,7 +49,9 @@ export const GEOM = { table: 26, orbit: 40, seatW: 18, seatD: 14, seatHit: 12, t
 /**
  * Опорные размеры контура зала. Центры столов берутся из утверждённой схемы ниже.
  */
-const PITCH = 160;
+// Compact the display geometry only; approved chair offsets and booking IDs stay unchanged.
+const MAP_SPACING = 0.82;
+const PITCH = 160 * MAP_SPACING;
 const MARGIN = 30;
 const WALL_GAP = 85;
 const COL = (i: number): number => MARGIN + WALL_GAP + i * PITCH;
@@ -57,7 +59,7 @@ const ROW = (i: number): number => MARGIN + WALL_GAP + i * PITCH;
 
 /** Центры и каждый стул перенесены с утверждённой схемы v3 (docs/seating-approved.svg).
  * Масштаб центров оставляет проходы между столами; стулья сохраняют исходные смещения и пустые сектора. */
-const PLAN_SCALE = 1.27;
+const PLAN_SCALE = 1.27 * MAP_SPACING;
 const CHAIR_SCALE = GEOM.orbit / 50;
 
 /** Столы по 17 000 ₽; остальные с 3-го по 17-й по 15 000 ₽. */
@@ -76,13 +78,13 @@ export const HALL = { x: MARGIN, y: MARGIN, w: hallRight - MARGIN, h: hallBottom
 export const VIEWBOX = { w: hallRight + 66, h: hallBottom + MARGIN };
 
 /** Сцена у правой стены, передний край (дуга) смотрит в зал. */
-const stageX = COL(1) + 70;
-const stageY = ROW(4) - 60;
-export const STAGE = { x: stageX, y: stageY, w: hallRight - 16 - stageX, h: PITCH + 110 };
+const stageX = COL(1) + 70 * MAP_SPACING;
+const stageY = ROW(4) - 60 * MAP_SPACING;
+export const STAGE = { x: stageX, y: stageY, w: hallRight - 16 - stageX, h: PITCH + 110 * MAP_SPACING };
 
 /** Танцпол между столами 1–2 и сценой. */
-const danceX = COL(0) + 62;
-export const DANCE = { x: danceX, y: ROW(3) + 78, w: STAGE.x - 16 - danceX, h: ROW(5) + 92 - (ROW(3) + 78) };
+const danceX = COL(0) + 62 * MAP_SPACING;
+export const DANCE = { x: danceX, y: ROW(3) + 78 * MAP_SPACING, w: STAGE.x - 16 - danceX, h: ROW(5) + 92 * MAP_SPACING - (ROW(3) + 78 * MAP_SPACING) };
 
 /** Вход: на правой стене исходника, на уровне стола 11 (справа от него, где стена и лестница). В горизонтальной раскладке это верхняя стена, точно над столом 11. */
 export const DOOR = { w: 56, y: TABLES.find((t) => t.n === 11)!.y };
